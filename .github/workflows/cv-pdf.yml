@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'ats.html'
       - 'foto.jpg'
   workflow_dispatch:
 
@@ -32,9 +33,12 @@ jobs:
           "$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 \
             --no-pdf-header-footer --print-to-pdf=Hakan-Erbas-CV.pdf "file://$PWD/index.html"
           test -s Hakan-Erbas-CV.pdf
+          "$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 \
+            --no-pdf-header-footer --print-to-pdf=Hakan-Erbas-CV-ATS.pdf "file://$PWD/ats.html"
+          test -s Hakan-Erbas-CV-ATS.pdf
       - name: Değiştiyse commit et
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Hakan-Erbas-CV.pdf index.html
+          git add Hakan-Erbas-CV.pdf Hakan-Erbas-CV-ATS.pdf index.html ats.html
           git diff --cached --quiet || (git commit -m "cv: PDF otomatik güncellendi" && git push)
