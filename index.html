@@ -53,6 +53,8 @@ html[data-lang="en"] .i18n-tr{display:none!important}
 html[data-lang="en"] .i18n-en{display:revert!important}
 #langBtn{background:transparent;color:#c9dbe6;border:1px solid #2a5570!important}
 #langBtn:hover{background:#1b4a63}
+#langFlagBtn{background:transparent;border:none;color:#fff;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}
+#langFlagBtn:hover{background:#1b4a63}
 </style><style id="edu-css">
 .edu{width:794px;margin:16px auto 0;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.15);padding:16px 22px;box-sizing:border-box;font-family:'Inter',system-ui,sans-serif;border-left:6px solid #0f6a8e}
 .edu h2{margin:0 0 10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#0f6a8e;font-weight:700}
@@ -72,7 +74,7 @@ html[data-lang="en"] .i18n-en{display:revert!important}
 .po-edu .r span.y{color:#56626e;white-space:nowrap;font-size:10.5px}
 .po-ai{border:1px solid #cfdde6;border-left:4px solid #0f6a8e;border-radius:6px;padding:10px 14px;background:#f5f9fb;font-size:12px;line-height:1.45}
 .po-ai ul{margin:4px 0 0;padding-left:16px}
-</style></head><body><nav class="topnav"><span class="brand">Hakan Erbaş</span><button class="hbtn" id="hbtn" type="button" aria-label="Menü" aria-expanded="false">☰</button><div class="nav-links" id="navLinks"><a href="/cv/" class="on">CV</a><a href="/uygulamalarim/"><span class="i18n-tr">Uygulamalarım</span><span class="i18n-en">My Apps</span></a><a href="https://transfer.wizaicorp.com/">Transfer</a><a href="https://github.com/hakanerbasss">GitHub</a><a href="https://www.youtube.com/@hakanerbasss">YouTube</a><a class="dl" id="dlCv" href="/cv/Hakan-Erbas-CV.pdf" download><span class="i18n-tr">PDF indir</span><span class="i18n-en">Download PDF</span></a><a class="dl" id="dlAts" href="/cv/Hakan-Erbas-CV-ATS.pdf" download data-title-tr="Online başvuru formlarına (kariyer.net, LinkedIn Easy Apply vb.) yüklemek için - otomatik tarama sistemlerinde daha iyi okunur" data-title-en="For uploading to online application forms (kariyer.net, LinkedIn Easy Apply, etc.) - reads better in automated screening systems"><span class="i18n-tr">Online başvuru için CV</span><span class="i18n-en">CV for online applications</span></a><button class="dl" id="langBtn" type="button" aria-label="Switch language" style="font-weight:800;border:0;cursor:pointer;font-family:inherit">EN</button><span class="mw"><a class="dl" id="moreBtn" href="#" aria-label="Daha fazla" style="font-size:18px;line-height:1;padding:5px 12px">⋮</a><div class="mm" id="moreMenu"><a href="#" data-a="link"><span class="i18n-tr">🔗 Linki paylaş</span><span class="i18n-en">🔗 Share link</span></a><a href="#" data-a="pdf"><span class="i18n-tr">📄 PDF'i paylaş</span><span class="i18n-en">📄 Share PDF</span></a><a href="#" data-a="copy"><span class="i18n-tr">📋 Linki kopyala</span><span class="i18n-en">📋 Copy link</span></a><a href="#" data-a="print"><span class="i18n-tr">🖨️ Yazdır</span><span class="i18n-en">🖨️ Print</span></a></div></span><a class="dl" id="installBtn" href="#" onclick="return false"><span class="i18n-tr">Ana ekrana ekle</span><span class="i18n-en">Add to home screen</span></a></div></nav>
+</style></head><body><nav class="topnav"><span class="brand">Hakan Erbaş</span><button id="langFlagBtn" type="button" aria-label="Switch language" title="Switch language">🇬🇧</button><button class="hbtn" id="hbtn" type="button" aria-label="Menü" aria-expanded="false">☰</button><div class="nav-links" id="navLinks"><a href="/cv/" class="on">CV</a><a href="/uygulamalarim/"><span class="i18n-tr">Uygulamalarım</span><span class="i18n-en">My Apps</span></a><a href="https://transfer.wizaicorp.com/">Transfer</a><a href="https://github.com/hakanerbasss">GitHub</a><a href="https://www.youtube.com/@hakanerbasss">YouTube</a><a class="dl" id="dlCv" href="/cv/Hakan-Erbas-CV.pdf" download><span class="i18n-tr">PDF indir</span><span class="i18n-en">Download PDF</span></a><a class="dl" id="dlAts" href="/cv/Hakan-Erbas-CV-ATS.pdf" download data-title-tr="Online başvuru formlarına (kariyer.net, LinkedIn Easy Apply vb.) yüklemek için - otomatik tarama sistemlerinde daha iyi okunur" data-title-en="For uploading to online application forms (kariyer.net, LinkedIn Easy Apply, etc.) - reads better in automated screening systems"><span class="i18n-tr">Online başvuru için CV</span><span class="i18n-en">CV for online applications</span></a><button class="dl" id="langBtn" type="button" aria-label="Switch language" style="font-weight:800;border:0;cursor:pointer;font-family:inherit">EN</button><span class="mw"><a class="dl" id="moreBtn" href="#" aria-label="Daha fazla" style="font-size:18px;line-height:1;padding:5px 12px">⋮</a><div class="mm" id="moreMenu"><a href="#" data-a="link"><span class="i18n-tr">🔗 Linki paylaş</span><span class="i18n-en">🔗 Share link</span></a><a href="#" data-a="pdf"><span class="i18n-tr">📄 PDF'i paylaş</span><span class="i18n-en">📄 Share PDF</span></a><a href="#" data-a="copy"><span class="i18n-tr">📋 Linki kopyala</span><span class="i18n-en">📋 Copy link</span></a><a href="#" data-a="print"><span class="i18n-tr">🖨️ Yazdır</span><span class="i18n-en">🖨️ Print</span></a></div></span><a class="dl" id="installBtn" href="#" onclick="return false"><span class="i18n-tr">Ana ekrana ekle</span><span class="i18n-en">Add to home screen</span></a></div></nav>
 <div class="wrap">
 <div class="po-hide" style="text-align:center;font-size:13px;color:#12354a;margin:2px 0 10px;font-weight:600"><span class="i18n-tr">✅ İş arıyorum · Son güncelleme: </span><span class="i18n-en">✅ Currently looking for a job · Last updated: </span><span class="gd" data-date="2026-12-21">11 Aralık 2026</span></div>
 <div class="edu" id="edu"><h2><span class="i18n-tr">Eğitim</span><span class="i18n-en">Education</span></h2>
@@ -404,6 +406,8 @@ if(cv)cv.href=lang==='en'?'/cv/Hakan-Erbas-CV-EN.pdf':'/cv/Hakan-Erbas-CV.pdf';
 if(ats){ats.href=lang==='en'?'/cv/Hakan-Erbas-CV-ATS-EN.pdf':'/cv/Hakan-Erbas-CV-ATS.pdf';var tt=ats.getAttribute(lang==='en'?'data-title-en':'data-title-tr');if(tt)ats.title=tt;}
 var btn=document.getElementById('langBtn');
 if(btn){btn.textContent=lang==='en'?'TR':'EN';btn.setAttribute('aria-label',lang==='en'?'Türkçeye geç':'Switch to English');}
+var flagBtn=document.getElementById('langFlagBtn');
+if(flagBtn){flagBtn.textContent=lang==='en'?'🇹🇷':'🇬🇧';var fl=lang==='en'?'Türkçeye geç':'Switch to English';flagBtn.setAttribute('aria-label',fl);flagBtn.title=fl;}
 }
 window.cvLang=function(){return document.documentElement.getAttribute('data-lang')||'tr';};
 window.cvSetLang=function(lang){try{localStorage.setItem(KEY,lang);}catch(e){}render(lang);};
@@ -433,6 +437,8 @@ fetch('https://get.geojs.io/v1/ip/country.json',ctl?{signal:ctl.signal}:{})
 document.addEventListener('DOMContentLoaded',function(){
 var btn=document.getElementById('langBtn');
 if(btn)btn.addEventListener('click',function(){window.cvSetLang(window.cvLang()==='en'?'tr':'en');});
+var flagBtn=document.getElementById('langFlagBtn');
+if(flagBtn)flagBtn.addEventListener('click',function(){window.cvSetLang(window.cvLang()==='en'?'tr':'en');});
 });
 })();
 </script>
