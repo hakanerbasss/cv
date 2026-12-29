@@ -165,7 +165,7 @@ async function calistir(f) {
   mesgul = false;
 }
 const SONRA = 'Siteye 1-2 dakikada, PDF’e 2-3 dakikada yansır.';
-$('giris').onsubmit = (e) => { e.preventDefault(); sifre = $('sifre').value; $('gh').textContent = 'Açılıyor…'; calistir(() => ac('hakan')); };
+$('giris').onsubmit = (e) => { e.preventDefault(); sifre = $('sifre').value; $('gh').textContent = 'Açılıyor…'; calistir(() => ac(new URLSearchParams(location.search).get('k') === 'emel' ? 'emel' : 'hakan')); };
 $('sekme').onclick = (e) => { const k = e.target.dataset.k; if (k && k !== kisi && (!degisti() || confirm('Kaydedilmemiş değişiklikler silinsin mi?'))) { kapat(); calistir(() => ac(k)); } };
 $('vazgec').onclick = () => { if (confirm('Kaydedilmemiş değişiklikler silinsin mi?')) { kaynak = asil; islemler = []; foto = null; kapat(); ciz(); bilgi('Vazgeçildi.'); } };
 $('kaydetBtn').onclick = () => calistir(async () => {
