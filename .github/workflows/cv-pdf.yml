@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'ats.html'
       - 'foto.jpg'
+      - 'fit.js'
       - 'emel/index.html'
       - 'emel/foto.jpg'
   workflow_dispatch:
@@ -30,11 +31,15 @@ jobs:
       - name: PDF üret
         run: |
           CHROME=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          # Sayfalar /cv/... yollarını kullandığı için yerel sunucuyla üretilir
+          mkdir -p /tmp/kok && ln -sfn "$PWD" /tmp/kok/cv
+          python3 -m http.server 8765 -d /tmp/kok >/dev/null 2>&1 &
+          sleep 2
           "$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 \
-            --no-pdf-header-footer --print-to-pdf=Hakan-Erbas-CV.pdf "file://$PWD/index.html?lang=tr"
+            --no-pdf-header-footer --print-to-pdf=Hakan-Erbas-CV.pdf "http://localhost:8765/cv/index.html?lang=tr&pdf=1"
           test -s Hakan-Erbas-CV.pdf
           "$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 \
-            --no-pdf-header-footer --print-to-pdf=Hakan-Erbas-CV-EN.pdf "file://$PWD/index.html?lang=en"
+            --no-pdf-header-footer --print-to-pdf=Hakan-Erbas-CV-EN.pdf "http://localhost:8765/cv/index.html?lang=en&pdf=1"
           test -s Hakan-Erbas-CV-EN.pdf
           "$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 \
             --no-pdf-header-footer --print-to-pdf=Hakan-Erbas-CV-ATS.pdf "file://$PWD/ats.html?lang=tr"
@@ -42,15 +47,11 @@ jobs:
           "$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 \
             --no-pdf-header-footer --print-to-pdf=Hakan-Erbas-CV-ATS-EN.pdf "file://$PWD/ats.html?lang=en"
           test -s Hakan-Erbas-CV-ATS-EN.pdf
-          # Emel Ezgi'nin CV'si: sayfa /cv/... yollarını kullandığı için yerel sunucuyla üretilir
-          mkdir -p /tmp/kok && ln -sfn "$PWD" /tmp/kok/cv
-          python3 -m http.server 8765 -d /tmp/kok >/dev/null 2>&1 &
-          sleep 2
           "$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 \
-            --no-pdf-header-footer --print-to-pdf=emel/Emel-Ezgi-Erbas-CV.pdf "http://localhost:8765/cv/emel/?lang=tr"
+            --no-pdf-header-footer --print-to-pdf=emel/Emel-Ezgi-Erbas-CV.pdf "http://localhost:8765/cv/emel/?lang=tr&pdf=1"
           test -s emel/Emel-Ezgi-Erbas-CV.pdf
           "$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 \
-            --no-pdf-header-footer --print-to-pdf=emel/Emel-Ezgi-Erbas-CV-EN.pdf "http://localhost:8765/cv/emel/?lang=en"
+            --no-pdf-header-footer --print-to-pdf=emel/Emel-Ezgi-Erbas-CV-EN.pdf "http://localhost:8765/cv/emel/?lang=en&pdf=1"
           test -s emel/Emel-Ezgi-Erbas-CV-EN.pdf
       - name: Değiştiyse commit et
         run: |

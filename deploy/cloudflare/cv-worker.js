@@ -57,7 +57,7 @@ const kod = (c) => FONT.m[c] || FONT.m["?"];
 const metin = (s) => "<" + [...s].map((c) => h4(kod(c)[0])).join("") + ">";
 const genislik = (s, boyut) => [...s].reduce((t, c) => t + kod(c)[1], 0) * boyut / 1000;
 
-function referansYaz(bytes, referanslar, etiket) {
+function referansYaz(bytes, referanslar) {
   const eski = new TextDecoder("latin1").decode(bytes); // bayt = karakter (ofsetler için yeterli)
   const prev = +eski.match(/startxref\s+(\d+)\s+%%EOF\s*$/)[1];
   const trailer = eski.slice(eski.lastIndexOf("trailer"));
@@ -82,24 +82,18 @@ function referansYaz(bytes, referanslar, etiket) {
     cizim += `q ${renk} rg ${renk} RG ${kalin ? "2 Tr 0.3 w " : ""}BT /RefF ${sayi(b)} Tf ${sayi(x)} ${sayi(y)} Td ${metin(s)} Tj ET Q\n`;
   };
   const koyu = "0.071 0.208 0.29", siyah = "0.106 0.141 0.188";
-  const refler = referanslar.map((r) => r.split("|").map(temiz).filter(Boolean));
-  if (y1 - y0 > 28) { // geniş alan: ad, unvan, telefon alt alta
-    let y = y1 - 9;
-    for (const parcalar of refler) {
-      parcalar.forEach((p, i) => {
-        const b = Math.min(i ? 9.5 : 10.5, (i ? 9.5 : 10.5) * (x1 - x0) / genislik(p, i ? 9.5 : 10.5));
-        yaz(p, x0, y, b, i ? siyah : koyu, !i);
-        y -= 13;
-      });
-      y -= 4;
-    }
-  } else { // tek satır
-    const e = etiket + ": ", govde = refler.map((p) => p.join(" · ")).join("; ");
-    const b = Math.min(9, 9 * (x1 - x0 - 2) / genislik(e + govde, 9));
-    const y = y0 + (y1 - y0 - b) / 2 + b * 0.22;
-    yaz(e, x0, y, b, koyu, true);
-    yaz(govde, x0 + genislik(e, b) + 1, y, b, siyah, false);
-  }
+  // Her referans en çok 3 satır (ad / unvan / telefon); birden çok referans yan yana.
+  // Satır yüksekliği yıldızlı alana göre hesaplanır, yani yazı o alanın dışına taşamaz.
+  const refler = referanslar.map((r) => r.split("|").map(temiz).filter(Boolean)).map((p) =>
+    p.length > 3 ? [p[0], p.slice(1, -1).join(" "), p[p.length - 1]] : p);
+  const sutun = (x1 - x0) / refler.length, lh = Math.min(13, (y1 - y0) / 3);
+  refler.forEach((parcalar, s) => {
+    parcalar.forEach((p, i) => {
+      let b = Math.min(i ? 9.5 : 10.5, lh * (i ? 0.8 : 0.86));
+      b = Math.min(b, b * (sutun - 8) / genislik(p, b));
+      yaz(p, x0 + s * sutun, y1 - lh * (i + 0.72), b, i ? siyah : koyu, !i);
+    });
+  });
 
   const [qNo, cNo, fNo, cidNo, tanimNo, dosyaNo, uniNo] = [0, 1, 2, 3, 4, 5, 6].map((i) => boyut + i);
   boyut += 7;
@@ -165,7 +159,7 @@ async function api(url, request, env) {
     if (!refler.length) return yanit(503, "referans tanimli degil");
     const res = await fetch(`https://${ORIGIN}${kisi.pdf[g.lang === "en" ? "en" : "tr"]}?v=${Date.now()}`);
     if (!res.ok) return yanit(502, "pdf yok");
-    const pdf = referansYaz(new Uint8Array(await res.arrayBuffer()), refler, g.lang === "en" ? "Reference" : "Referans");
+    const pdf = referansYaz(new Uint8Array(await res.arrayBuffer()), refler);
     if (!pdf) return yanit(503, "pdf henuz guncellenmedi");
     return new Response(pdf, { headers: { "Content-Type": "application/pdf", "Cache-Control": "no-store", "Content-Disposition": "attachment", "X-Robots-Tag": "noindex" } });
   }
