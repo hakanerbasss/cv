@@ -4,8 +4,11 @@
 //   Secret  CV_SIFRE   ilk şifre (/cv/emel/sifre.html ile değiştirilince KV'deki özet geçerli olur)
 //   Secret  REFERANS   her satır bir referans: Ad Soyad | Unvan | Telefon (iki CV için ortak)
 //                      (kişiye özel istenirse: REF_HAKAN, REF_EMEL)
+//   Secret  GH_TOKEN   /cv/duzenle.html için (bkz. duzen.js)
 //   KV      CV_KV      deneme sayacı ve değiştirilen şifrenin özeti
 // Şifre unutulursa: KV'deki "sifre" kaydını silin, CV_SIFRE yeniden geçerli olur.
+import { duzenApi } from "./duzen.js";
+
 const ORIGIN = "hakanerbasss.github.io";
 const KISILER = {
   hakan: { ref: "REF_HAKAN", ad: "Hakan Erbaş", pdf: { tr: "/cv/Hakan-Erbas-CV.pdf", en: "/cv/Hakan-Erbas-CV-EN.pdf" } },
@@ -141,7 +144,12 @@ async function api(url, request, env) {
   if (request.headers.get("Origin") !== url.origin) return yanit(403, "yasak");
   if (!env.CV_KV) return yanit(503, "kurulmadi");
   let g;
-  try { g = await request.json(); } catch { return yanit(400, "bozuk istek"); }
+  try {
+    const ham = await request.text();
+    if (ham.length > 900000) return yanit(413, "cok buyuk");
+    g = JSON.parse(ham);
+    if (!g || typeof g !== "object") throw new Error();
+  } catch { return yanit(400, "bozuk istek"); }
   if (url.pathname === "/cv/api/sifre") {
     if (typeof g.yeni !== "string" || g.yeni.length < 10 || g.yeni.length > 200) return yanit(400, "en az 10 karakter");
     const hata = await sifreKontrol(g.eski, request, env);
@@ -149,6 +157,11 @@ async function api(url, request, env) {
     const tuz = hex(crypto.getRandomValues(new Uint8Array(16)));
     await env.CV_KV.put("sifre", JSON.stringify({ tuz, ozet: await ozet(g.yeni, tuz) }));
     return yanit(200, "tamam");
+  }
+  if (url.pathname.startsWith("/cv/api/duzen/")) {
+    const hata = await sifreKontrol(g.sifre, request, env);
+    if (hata) return hata;
+    return duzenApi(url.pathname.slice("/cv/api/duzen/".length), g, env, yanit);
   }
   if (url.pathname === "/cv/api/referans-pdf") {
     const kisi = Object.hasOwn(KISILER, g.kisi) ? KISILER[g.kisi] : null;

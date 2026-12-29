@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>CV düzenle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9edf0;font:15px/1.45 system-ui,sans-serif;color:#1b2430;padding-bottom:90px}
+button,input,textarea,select{font:inherit}
+button{padding:11px 12px;border:0;border-radius:9px;background:#0f6a8e;color:#fff;font-weight:700}
+button.b{background:#fff;color:#0f6a8e;border:1px solid #0f6a8e}button.s{background:#fff;color:#b3261e;border:1px solid #b3261e}button:disabled{opacity:.45}
+input[type=password],textarea{width:100%;padding:11px;border:1px solid #b9cbd7;border-radius:8px;font-size:16px}
+#giris{max-width:340px;margin:30px auto;background:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.ust{display:flex;gap:6px;padding:10px;position:sticky;top:0;background:#12354a;z-index:3}
+.ust button{flex:1;background:#1b4a63;padding:9px 4px;font-size:13px}.ust button.on{background:#fff;color:#12354a}
+#bilgi{padding:8px 12px;font-size:13px;color:#12354a}
+#on{width:100%;border:0;display:block}
+#alt{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:10px;background:#fff;box-shadow:0 -3px 14px rgba(0,0,0,.18);z-index:4}
+#alt button{flex:1;font-size:13px;padding:11px 4px}
+#kart{position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.35);padding:14px;z-index:6;display:flex;flex-direction:column;gap:8px}
+#kart label{font-size:12px;color:#56626e;font-weight:600}.sira{display:flex;gap:6px}.sira button{flex:1;font-size:13px}
+[hidden]{display:none!important}
+</style></head><body>
+<form id="giris"><b>CV düzenle</b><span>PDF indirme şifresiyle aynı şifre.</span>
+<input type="password" id="sifre" autocomplete="current-password" placeholder="Şifre" required><span id="gh" style="color:#b3261e;font-size:13px"></span><button>Aç</button></form>
+
+<div id="editor" hidden>
+<div class="ust" id="sekme"><button data-k="hakan">Hakan</button><button data-k="emel">Ezgi</button><button data-k="ats">Online başvuru CV</button></div>
+<div id="bilgi"></div>
+<iframe id="on" title="Önizleme"></iframe>
+<div id="alt"><button id="kaydetBtn" disabled>Kaydet</button><button class="b" id="vazgec" disabled>Vazgeç</button><button class="b" id="fotoBtn">Fotoğraf</button><button class="s" id="geri">Son kaydı geri al</button></div>
+<input type="file" id="fotoSec" accept="image/*" hidden>
+</div>
+<div id="kart" hidden></div>
+
+<script type="module">
+import { isaretle, uygula, coz, metinOku } from '/cv/duzen-motor.js?v=1';
+const $ = (id) => document.getElementById(id);
+let sifre = '', kisi = 'hakan', asil = '', kaynak = '', sha = '', islemler = [], foto = null, mesgul = false;
+
+async function api(yol, veri) {
+  const r = await fetch('/cv/api/duzen/' + yol, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre, kisi, ...veri }) });
+  if (!r.ok) {
+    const t = await r.text();
+    throw new Error(r.status === 401 ? 'Şifre yanlış.' : r.status === 429 ? 'Çok fazla deneme. 15 dakika sonra tekrar dene.' : t.slice(0, 200));
+  }
+  return yol === 'oku' ? r.json() : null;
+}
+const bilgi = (t) => { $('bilgi').textContent = t; };
+const degisti = () => islemler.length > 0 || foto !== null;
+
+async function ac(k) {
+  kisi = k;
+  const v = await api('oku');
+  asil = kaynak = v.kaynak; sha = v.sha; islemler = []; foto = null;
+  $('giris').hidden = true; $('editor').hidden = false;
+  for (const b of $('sekme').children) b.className = b.dataset.k === kisi ? 'on' : '';
+  $('fotoBtn').hidden = kisi === 'ats';
+  bilgi('Değiştirmek, silmek ya da eklemek istediğin yazıya dokun. Sonra alttan Kaydet.');
+  ciz();
+}
+
+function ciz() {
+  const f = $('on'), y = scrollY;
+  const stil = '<style>body{overflow:hidden!important;cursor:pointer}.topnav,.tabs,.kat{display:none!important}.po{display:block!important}' +
+    '.page{zoom:1!important;margin:12px auto}e-t{-webkit-tap-highlight-color:#ffd54f}.sec{outline:3px solid #f59e0b!important;outline-offset:1px}' +
+    '.po::before{content:"Aşağıdaki kutu yalnız PDF\'te görünür";display:block;font:700 11px system-ui;color:#b45309}</style>';
+  f.onload = () => {
+    const d = f.contentDocument, w = 810;
+    const olcek = () => {
+      const z = Math.min(1, document.documentElement.clientWidth / w);
+      f.style.width = w + 'px'; f.style.zoom = z;
+      f.style.height = d.body.scrollHeight + 30 + 'px';
+    };
+    const tasan = sigdir(d);
+    if (tasan) bilgi('Dikkat: yazılar sayfaya sığmıyor, alt kısım PDF’te kesilir. Biraz kısalt.');
+    olcek(); setTimeout(() => { sigdir(d); olcek(); }, 600); scrollTo(0, y);
+    const img = d.querySelector('img');
+    if (img && foto) img.src = 'data:image/jpeg;base64,' + foto;
+    d.addEventListener('click', (e) => {
+      e.preventDefault();
+      const t = e.target.closest('e-t') || e.target.querySelector?.(':scope > e-t');
+      if (t) kartAc(+t.dataset.n);
+    });
+  };
+  f.srcdoc = isaretle(kaynak).replace('<head>', '<head><base href="/cv/">').replace('</head>', stil + '</head>');
+  $('kaydetBtn').disabled = $('vazgec').disabled = !degisti();
+  $('geri').disabled = degisti();
+}
+
+// fit.js ile aynı: taşan sütun küçültülür. En küçükte de taşıyorsa true döner.
+function sigdir(d) {
+  let tasan = false;
+  d.querySelectorAll('.page>div>*').forEach((col) => {
+    const page = col.closest('.page'), kids = [...col.children];
+    if (!kids.length) return;
+    let z = 1;
+    const ayarla = () => kids.forEach((x) => { x.style.zoom = z === 1 ? '' : z; });
+    const tasiyor = () => kids[kids.length - 1].getBoundingClientRect().bottom > page.getBoundingClientRect().bottom - 8;
+    ayarla();
+    while (z > 0.75 && tasiyor()) { z = Math.round((z - 0.02) * 100) / 100; ayarla(); }
+    if (tasiyor()) tasan = true;
+  });
+  return tasan;
+}
+
+// Dokunulan yazının "satırı": en yakın madde/kutu/paragraf; "bölüm": onun bir üstü.
+function satirBul(d) {
+  for (let e = d.ust; e; e = e.ust) {
+    if (['li', 'div', 'p', 'h1', 'h2', 'a'].includes(e.ad)) return e;
+    if (e.ad === 'span' && !/i18n-/.test(e.ac) && /i18n-tr/.test(kaynak.slice(e.bas, e.son))) return e;
+  }
+  return d.ust;
+}
+
+function kartAc(no) {
+  const dugum = coz(kaynak), d = dugum[no];
+  if (!d) return;
+  const satir = satirBul(d), bolum = satir.ust?.ad === 'ul' ? satir.ust.ust : satir.ust;
+  const parcalar = dugum.filter((x) => x.tur === 't' && x.bas >= satir.bas && x.son <= satir.son && $('on').contentDocument.querySelector('e-t[data-n="' + x.no + '"]'));
+  const k = $('kart');
+  k.innerHTML = '';
+  const el = (ad, oz = {}) => k.appendChild(Object.assign(document.createElement(ad), oz));
+  const alanlar = parcalar.map((p) => {
+    let dil = '';
+    for (let e = p.ust; e && e !== satir.ust; e = e.ust) { if (/i18n-en/.test(e.ac)) dil = 'İngilizce'; else if (/i18n-tr/.test(e.ac)) dil = 'Türkçe'; }
+    el('label', { textContent: dil || 'Yazı' });
+    const eski = metinOku(p.ham);
+    const a = el('textarea', { value: eski, rows: Math.min(6, Math.ceil(eski.length / 38) || 1) });
+    return { no: p.no, ham: p.ham, eski, a };
+  });
+  const dene = (liste) => {
+    let yeni = kaynak;
+    try { for (const i of liste) yeni = uygula(yeni, i); } catch (e) { alert('Yapılamadı: ' + e.message); return; }
+    kaynak = yeni; islemler.push(...liste); kapat(); ciz();
+    bilgi(islemler.length + ' değişiklik bekliyor. Kaydet’e basana kadar sitede bir şey değişmez.');
+  };
+  el('button', { textContent: 'Yazıyı değiştir', onclick: () => {
+    const liste = [];
+    for (const x of alanlar) {
+      if (x.a.value.trim() === x.eski) continue;
+      // Aynı yazı sayfanın başka yerinde de varsa (ör. ekran ve PDF kopyası) birlikte değişir.
+      for (const y of coz(kaynak)) if (y.tur === 't' && (y.no === x.no || (x.eski.length > 3 && metinOku(y.ham) === x.eski))) {
+        if ($('on').contentDocument.querySelector('e-t[data-n="' + y.no + '"]')) liste.push({ tip: 'yaz', no: y.no, deger: x.a.value });
+      }
+    }
+    if (liste.length) dene(liste); else kapat();
+  } });
+  const sira = (ad, e) => {
+    const s = el('div', { className: 'sira' });
+    s.appendChild(Object.assign(document.createElement('button'), { className: 'b', textContent: ad + ' kopyasını ekle', onclick: () => dene([{ tip: 'kopyala', no: e.no }]) }));
+    s.appendChild(Object.assign(document.createElement('button'), { className: 's', textContent: ad + ' sil', onclick: () => { if (confirm(ad + ' silinsin mi?\n\n' + kaynak.slice(e.bas, e.son).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 300))) dene([{ tip: 'sil', no: e.no }]); } }));
+  };
+  sira('Satırın', satir);
+  if (bolum && bolum.ad !== 'body') sira('Bölümün', bolum);
+  el('button', { className: 'b', textContent: 'Kapat', onclick: kapat });
+  isaretSil();
+  $('on').contentDocument.querySelector('[data-n="' + satir.no + '"]')?.classList.add('sec');
+  k.hidden = false;
+}
+function isaretSil() { $('on').contentDocument.querySelectorAll('.sec').forEach((x) => x.classList.remove('sec')); }
+function kapat() { $('kart').hidden = true; isaretSil(); }
+
+async function calistir(f) {
+  if (mesgul) return;
+  mesgul = true;
+  try { await f(); } catch (e) { bilgi(e.message); if ($('editor').hidden) $('gh').textContent = e.message; else alert(e.message); }
+  mesgul = false;
+}
+const SONRA = 'Siteye 1-2 dakikada, PDF’e 2-3 dakikada yansır.';
+$('giris').onsubmit = (e) => { e.preventDefault(); sifre = $('sifre').value; $('gh').textContent = 'Açılıyor…'; calistir(() => ac('hakan')); };
+$('sekme').onclick = (e) => { const k = e.target.dataset.k; if (k && k !== kisi && (!degisti() || confirm('Kaydedilmemiş değişiklikler silinsin mi?'))) { kapat(); calistir(() => ac(k)); } };
+$('vazgec').onclick = () => { if (confirm('Kaydedilmemiş değişiklikler silinsin mi?')) { kaynak = asil; islemler = []; foto = null; kapat(); ciz(); bilgi('Vazgeçildi.'); } };
+$('kaydetBtn').onclick = () => calistir(async () => {
+  bilgi('Kaydediliyor…');
+  await api('kaydet', { sha, islemler, ...(foto ? { foto } : {}) });
+  await ac(kisi);
+  bilgi('Kaydedildi ✓ ' + SONRA);
+});
+$('geri').onclick = () => { if (confirm('Bu CV’de son kaydettiğin değişiklik geri alınsın mı?')) calistir(async () => { await api('geri'); await ac(kisi); bilgi('Geri alındı ✓ ' + SONRA + ' Tekrar basarsan geri getirir.'); }); };
+$('fotoBtn').onclick = () => $('fotoSec').click();
+$('fotoSec').onchange = () => calistir(async () => {
+  const dosya = $('fotoSec').files[0];
+  $('fotoSec').value = '';
+  if (!dosya) return;
+  const bmp = await createImageBitmap(dosya), o = Math.min(1, 700 / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(bmp.width * o), height: Math.round(bmp.height * o) });
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  foto = c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  ciz(); bilgi('Yeni fotoğraf hazır. Kaydet’e bas.');
+});
+addEventListener('beforeunload', (e) => { if (degisti()) e.preventDefault(); });
+</script>
+</body></html>
