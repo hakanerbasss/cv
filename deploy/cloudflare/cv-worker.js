@@ -56,7 +56,7 @@ const kod = (c) => FONT.m[c] || FONT.m["?"];
 const metin = (s) => "<" + [...s].map((c) => h4(kod(c)[0])).join("") + ">";
 const genislik = (s, boyut) => [...s].reduce((t, c) => t + kod(c)[1], 0) * boyut / 1000;
 
-export function referansYaz(bytes, referanslar, etiket) {
+function referansYaz(bytes, referanslar, etiket) {
   const eski = new TextDecoder("latin1").decode(bytes); // bayt = karakter (ofsetler için yeterli)
   const prev = +eski.match(/startxref\s+(\d+)\s+%%EOF\s*$/)[1];
   const trailer = eski.slice(eski.lastIndexOf("trailer"));

@@ -1,0 +1,12 @@
+// Cloudflare Workers Builds (GitHub bağlantısı) bu dosyayla cv-site'ı yayınlar.
+// Şifre ve referans (CV_SIFRE, REFERANS) panelde secret olarak kalır; burada yazmaz.
+// routes bilerek yok: cv.wizaicorp.com panelde tanımlı olduğu gibi kalır.
+{
+  "name": "cv-site",
+  "main": "cv-worker.js",
+  "compatibility_date": "2025-01-01",
+  "keep_vars": true,
+  "workers_dev": false,
+  "preview_urls": false,
+  "kv_namespaces": [{ "binding": "CV_KV", "id": "06ab7ed961c545f78cc3d4eaa14674fe" }]
+}
