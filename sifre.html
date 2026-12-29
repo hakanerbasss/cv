@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Şifre değiştir</title>
+<style>body{margin:0;background:#e9edf0;font:15px/1.5 system-ui,sans-serif;color:#1b2430;padding:20px}form{max-width:340px;margin:30px auto;background:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}input{padding:11px;border:1px solid #b9cbd7;border-radius:8px;font-size:16px}button{padding:12px;border:0;border-radius:8px;background:#0f6a8e;color:#fff;font-weight:700;font-size:15px}a{color:#0f6a8e;text-align:center}</style></head><body>
+<form id="f"><b>Referanslı CV şifresini değiştir</b>
+<input type="password" id="eski" placeholder="Mevcut şifre" autocomplete="current-password" required>
+<input type="password" id="yeni" placeholder="Yeni şifre (en az 10 karakter)" autocomplete="new-password" minlength="10" required>
+<input type="password" id="yeni2" placeholder="Yeni şifre (tekrar)" autocomplete="new-password" minlength="10" required>
+<span id="h"></span><button>Değiştir</button><a href="/cv/">CV'ye dön</a></form>
+<script>
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target, h = document.getElementById('h');
+  if (f.yeni.value !== f.yeni2.value) { h.textContent = 'Yeni şifreler aynı değil.'; return; }
+  h.textContent = 'Kaydediliyor…';
+  fetch('/cv/api/sifre', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eski: f.eski.value, yeni: f.yeni.value }) })
+    .then(function (r) {
+      if (r.ok) { f.reset(); h.textContent = 'Şifre değiştirildi.'; return; }
+      h.textContent = r.status === 401 ? 'Mevcut şifre yanlış.' : r.status === 429 ? 'Çok fazla deneme. Sonra tekrar deneyin.' : r.status === 400 ? 'Yeni şifre en az 10 karakter olmalı.' : 'Şu an kullanılamıyor.';
+    }).catch(function () { h.textContent = 'Bağlantı hatası.'; });
+});
+</script></body></html>

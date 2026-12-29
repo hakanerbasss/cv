@@ -6,6 +6,9 @@ Hakan Erbaş'ın kişisel CV sitesi. Statik HTML + PWA, GitHub Pages ile
 reposundaki `deploy/cloudflare/cv-worker.js` Cloudflare Worker'ı ile buraya
 ters vekil (reverse proxy) olarak bağlanır.
 
+İkinci sekme `emel/` (Emel Ezgi Erbaş). Güncel Worker kodu `deploy/cloudflare/cv-worker.js`;
+referanslı PDF için gereken secret ve KV tanımları o dosyanın başında yazar.
+
 Bu repo daha önce `hakanerbasss.github.io` monorepo'sunun bir alt klasörüydü
 (`cv/`); git geçmişiyle birlikte buraya ayrıştırıldı.
 
