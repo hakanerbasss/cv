@@ -181,7 +181,7 @@ export default {
     const res = await fetch(target.toString(), { method: request.method, headers: request.headers, redirect: "manual" });
     const out = new Response(res.body, res);
     // Sayfa ile script/stil sürümleri karışmasın: tarayıcı her açılışta yenisini sorsun.
-    if (/\/$|\.(html|js|css)$/.test(url.pathname)) out.headers.set("Cache-Control", "no-cache");
+    if (/\/$|\.(html|js|css|pdf)$/.test(url.pathname)) out.headers.set("Cache-Control", "no-cache");
     const loc = out.headers.get("Location");
     if (loc) out.headers.set("Location", loc.replace(`https://${ORIGIN}`, url.origin));
     return out;
