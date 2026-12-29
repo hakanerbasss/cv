@@ -33,6 +33,7 @@
     } else { help(); }
   });
   // Açılışta bir kez hatırlat
+  if (/[?&]pdf=1/.test(location.search)) return; // PDF üretilirken açılmasın
   try {
     if (!localStorage.getItem('pwaHint')) {
       localStorage.setItem('pwaHint', '1');

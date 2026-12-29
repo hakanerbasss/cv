@@ -8,6 +8,9 @@ on:
       - 'ats.html'
       - 'foto.jpg'
       - 'fit.js'
+      - 'pwa.js'
+      - 'menu.js'
+      - 'menu.css'
       - 'emel/index.html'
       - 'emel/foto.jpg'
   workflow_dispatch:
@@ -53,6 +56,10 @@ jobs:
           "$CHROME" --headless=new --no-sandbox --disable-gpu --virtual-time-budget=10000 \
             --no-pdf-header-footer --print-to-pdf=emel/Emel-Ezgi-Erbas-CV-EN.pdf "http://localhost:8765/cv/emel/?lang=en&pdf=1"
           test -s emel/Emel-Ezgi-Erbas-CV-EN.pdf
+          # Sayfa sayısı beklenenden fazlaysa (ör. bir açılır pencere PDF'e girdiyse) yayınlama
+          sayfa() { grep -a -c "/Type /Page$" "$1"; }
+          test "$(sayfa Hakan-Erbas-CV.pdf)" -le 2 && test "$(sayfa Hakan-Erbas-CV-EN.pdf)" -le 2
+          test "$(sayfa emel/Emel-Ezgi-Erbas-CV.pdf)" -le 1 && test "$(sayfa emel/Emel-Ezgi-Erbas-CV-EN.pdf)" -le 1
       - name: Değiştiyse commit et
         run: |
           git config user.name "github-actions[bot]"

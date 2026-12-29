@@ -14,4 +14,4 @@
 .kutu:last-child:nth-child(odd){grid-column:span 2}
 .kutu:active{background:#e8f1f6;border-color:#0f6a8e}
 .kutu svg{width:30px;height:30px;color:#0f6a8e}
-@media print{.topnav,.kat{display:none!important}}
+@media print{.topnav,.kat,#installHelp{display:none!important}}
