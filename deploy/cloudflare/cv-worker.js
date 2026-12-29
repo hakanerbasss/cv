@@ -1,4 +1,5 @@
 // cv.wizaicorp.com (Worker: cv-site): GitHub Pages ters vekili + referanslı PDF.
+// main dalına gönderilen her değişiklik Cloudflare Workers Builds ile kendiliğinden yayınlanır (wrangler.jsonc).
 // Referans bilgisi ve şifre bu dosyada YOKTUR. Cloudflare panelinde tanımlanır:
 //   Secret  CV_SIFRE   ilk şifre (/cv/emel/sifre.html ile değiştirilince KV'deki özet geçerli olur)
 //   Secret  REFERANS   her satır bir referans: Ad Soyad | Unvan | Telefon (iki CV için ortak)
